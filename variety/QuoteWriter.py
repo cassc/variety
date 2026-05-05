@@ -14,6 +14,7 @@
 # with this program.  If not, see <http://www.gnu.org/licenses/>.
 ### END LICENSE
 
+import math
 import threading
 
 import cairo
@@ -29,6 +30,18 @@ from gi.repository import Gdk, GdkPixbuf, GObject, Pango, PangoCairo  # isort:sk
 
 
 class QuoteWriter:
+    @staticmethod
+    def rounded_rectangle(context, x, y, width, height, radius):
+        radius = min(radius, width / 2, height / 2)
+        degrees = math.pi / 180.0
+
+        context.new_sub_path()
+        context.arc(x + width - radius, y + radius, radius, -90 * degrees, 0)
+        context.arc(x + width - radius, y + height - radius, radius, 0, 90 * degrees)
+        context.arc(x + radius, y + height - radius, radius, 90 * degrees, 180 * degrees)
+        context.arc(x + radius, y + radius, radius, 180 * degrees, 270 * degrees)
+        context.close_path()
+
     @staticmethod
     def write_quote(quote, author, infile, outfile, options=None):
         done_event = threading.Event()
@@ -126,7 +139,7 @@ class QuoteWriter:
 
         hpos = trimw + (sw - width) * options.quotes_hpos // 100
         vpos = trimh + (sh - height) * options.quotes_vpos // 100
-        qcontext.rectangle(hpos, vpos, width, height)
+        QuoteWriter.rounded_rectangle(qcontext, hpos, vpos, width, height, margin / 2)
         qcontext.fill()
 
         qcontext.translate(hpos + (width - qwidth) / 2, vpos + margin)
